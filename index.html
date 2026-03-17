@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>NAVI Safe School</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+body{
+margin:0;
+font-family:Inter;
+background:linear-gradient(135deg,#0f172a,#1e293b);
+color:white;
+}
+
+header{
+background:#020617;
+padding:18px;
+text-align:center;
+}
+
+.logo{
+font-size:32px;
+font-weight:700;
+}
+
+.logo span{
+color:#3b82f6
+}
+
+nav{
+display:flex;
+flex-wrap:wrap;
+justify-content:center;
+gap:8px;
+margin-top:10px
+}
+
+nav button{
+background:#3b82f6;
+border:none;
+color:white;
+padding:8px 14px;
+border-radius:8px;
+}
+
+section{
+display:none;
+padding:20px;
+max-width:900px;
+margin:auto
+}
+
+.active{
+display:block
+}
+
+.card{
+background:#1f2937;
+padding:22px;
+border-radius:16px;
+margin-top:18px
+}
+
+input,textarea,select{
+width:100%;
+padding:12px;
+border-radius:8px;
+border:none;
+margin-top:10px
+}
+
+button.primary{
+background:#22c55e;
+margin-top:12px;
+padding:12px;
+border:none;
+border-radius:10px
+}
+
+button.emergency{
+background:#ef4444;
+margin-top:10px;
+padding:12px;
+border:none;
+border-radius:10px
+}
+
+.mensaje{
+background:#020617;
+padding:14px;
+border-radius:12px;
+margin-top:12px
+}
+
+canvas{
+background:#020617;
+border-radius:10px;
+margin-top:10px
+}
+
+.controls{
+display:grid;
+grid-template-columns:repeat(3,60px);
+gap:8px;
+justify-content:center;
+margin-top:10px
+}
+
+.controls button{
+padding:10px;
+border:none;
+border-radius:8px;
+background:#3b82f6;
+color:white
+}
+
+.quizBtn{
+display:block;
+margin-top:8px;
+background:#3b82f6;
+border:none;
+color:white;
+padding:10px;
+border-radius:8px;
+width:100%
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+
+<div class="logo"><span>NAVI</span> SAFE SCHOOL</div>
+
+<nav>
+<button onclick="show('inicio')">Inicio</button>
+<button onclick="show('confesiones')">Confesión</button>
+<button onclick="show('misiones')">Misiones</button>
+<button onclick="show('juego')">Juego</button>
+<button onclick="show('test')">Evaluación</button>
+<button onclick="show('chat')">IA</button>
+</nav>
+
+</header>
+
+<section id="inicio" class="active">
+<div class="card">
+
+<h2>Ingreso seguro</h2>
+
+<select id="rol">
+<option>Estudiante</option>
+<option>Docente</option>
+<option>Psicólogo</option>
+</select>
+
+<input placeholder="Usuario">
+<input placeholder="Paralelo">
+
+<input id="passDocente" type="password" placeholder="Contraseña docente (solo docentes/psicólogos)">
+
+<button class="primary" onclick="ingresar()">Continuar</button>
+
+<div id="mensajeInicio"></div>
+
+</div>
+</section>
+
+<section id="docentes">
+<div class="card">
+
+<h2>Panel Docente / Psicólogo</h2>
+
+<h3>Confesiones recibidas</h3>
+<div id="listaConfesiones"></div>
+
+<h3>Alertas de emergencia</h3>
+<div id="listaAlertas"></div>
+
+<h3>Estadísticas</h3>
+<canvas id="grafica" width="300" height="200"></canvas>
+
+<br>
+
+<button onclick="show('misiones')" class="primary">Misiones</button>
+<button onclick="show('juego')" class="primary">Juego</button>
+<button onclick="show('test')" class="primary">Evaluación</button>
+
+<br>
+
+<button class="primary" onclick="show('inicio')">Inicio</button>
+
+</div>
+</section>
+
+<section id="confesiones">
+<div class="card">
+
+<h2>Confesión segura</h2>
+
+<textarea id="confesion"></textarea>
+
+<button class="primary" onclick="enviarConfesion()">Enviar informe</button>
+
+<button class="emergency" onclick="alerta()">🚨 Alerta urgente</button>
+
+<div id="respuesta"></div>
+
+<button class="primary" onclick="show('inicio')">Inicio</button>
+
+</div>
+</section>
+
+<section id="misiones">
+<div class="card">
+
+<h2>Misiones de empatía</h2>
+
+<p id="misionTexto"></p>
+
+<button class="primary" onclick="resolverMision(0)" id="op1"></button>
+<button class="primary" onclick="resolverMision(1)" id="op2"></button>
+
+<div id="resultadoMision"></div>
+
+<button class="primary" onclick="show('inicio')">Inicio</button>
+
+</div>
+</section>
+
+<section id="juego">
+<div class="card">
+
+<h2>Juego</h2>
+
+<canvas id="game" width="260" height="260"></canvas>
+
+<div class="controls">
+<div></div>
+<button onclick="move('up')">⬆</button>
+<div></div>
+<button onclick="move('left')">⬅</button>
+<button onclick="move('down')">⬇</button>
+<button onclick="move('right')">➡</button>
+</div>
+
+<div class="mensaje">Puntos: <span id="score">0</span></div>
+
+<button class="primary" onclick="show('inicio')">Inicio</button>
+
+</div>
+</section>
+
+<section id="test">
+<div class="card">
+
+<h2>Evaluación educativa</h2>
+
+<p id="quizPregunta"></p>
+
+<div id="quizOpciones"></div>
+<div id="quizResultado"></div>
+
+<button class="primary" onclick="show('inicio')">Inicio</button>
+
+</div>
+</section>
+
+<section id="chat">
+<div class="card">
+
+<h2>NAVI IA</h2>
+
+<input id="mensajeChat" placeholder="Escribe tu pregunta o cómo te sientes">
+
+<button class="primary" onclick="chat()">Enviar</button>
+
+<div id="chatBox"></div>
+
+<button class="primary" onclick="show('inicio')">Inicio</button>
+
+</div>
+</section>
+
+<script>
+
+/* navegación */
+
+function show(id){
+document.querySelectorAll("section").forEach(s=>s.classList.remove("active"))
+document.getElementById(id).classList.add("active")
+
+if(id==="misiones") cargarMision()
+if(id==="test") cargarPregunta()
+}
+
+/* acceso */
+
+let confesiones=[]
+let alertas=[]
+
+function ingresar(){
+
+let rol=document.getElementById("rol").value
+let pass=document.getElementById("passDocente").value
+
+if(rol==="Docente" || rol==="Psicólogo"){
+
+if(pass==="123"){
+show("docentes")
+actualizarPanel()
+}else{
+alert("Contraseña incorrecta")
+}
+
+}else{
+
+mensajeInicio.innerHTML=`
+<div class="mensaje">
+Bienvenido a NAVI Safe School.<br><br>
+Sabemos que entrar aquí requiere valentía.<br>
+<b>No estás solo.</b>
+<br><br>
+<button class="primary" onclick="show('confesiones')">
+Ingresar a confesiones
+</button>
+</div>
+`
+
+}
+
+}
+
+/* confesiones */
+
+function enviarConfesion(){
+
+let texto=document.getElementById("confesion").value
+
+confesiones.push(texto)
+
+respuesta.innerHTML="<div class='mensaje'>Gracias por confiar en este espacio. No estás solo.</div>"
+
+document.getElementById("confesion").value=""
+
+}
+
+function alerta(){
+
+alertas.push("Alerta enviada por estudiante")
+
+respuesta.innerHTML="<div class='mensaje'>🚨 Alerta enviada a docentes</div>"
+
+}
+
+/* panel docente */
+
+function actualizarPanel(){
+
+listaConfesiones.innerHTML=confesiones.map(c=>"<div class='mensaje'>"+c+"</div>").join("")
+listaAlertas.innerHTML=alertas.map(a=>"<div class='mensaje'>"+a+"</div>").join("")
+
+dibujarGrafica()
+
+}
+
+function dibujarGrafica(){
+
+let c=document.getElementById("grafica")
+let ctx=c.getContext("2d")
+
+ctx.clearRect(0,0,300,200)
+
+ctx.fillStyle="#3b82f6"
+ctx.fillRect(60,200-confesiones.length*20,50,confesiones.length*20)
+
+ctx.fillStyle="#ef4444"
+ctx.fillRect(180,200-alertas.length*20,50,alertas.length*20)
+
+}
+
+/* misiones */
+
+const misiones=[
+{t:"Un compañero es insultado.",o:["Defenderlo","Ignorar"],c:0},
+{t:"Memes humillantes.",o:["Compartir","Reportar"],c:1},
+{t:"Un compañero está solo.",o:["Invitarlo","Ignorar"],c:0}
+]
+
+let mi=0
+
+function cargarMision(){
+
+let m=misiones[mi]
+
+misionTexto.innerText=m.t
+op1.innerText=m.o[0]
+op2.innerText=m.o[1]
+
+}
+
+function resolverMision(i){
+
+let m=misiones[mi]
+
+resultadoMision.innerHTML=i===m.c?
+"<div class='mensaje'>Excelente decisión</div>":
+"<div class='mensaje'>Intenta ayudar</div>"
+
+mi=(mi+1)%misiones.length
+
+setTimeout(cargarMision,2000)
+
+}
+
+/* juego */
+
+const canvas=document.getElementById("game")
+const ctx=canvas.getContext("2d")
+
+let player={x:30,y:30,size:16}
+let star={x:120,y:120,size:8}
+let score=0
+
+function draw(){
+
+ctx.clearRect(0,0,260,260)
+
+ctx.fillStyle="#22c55e"
+ctx.fillRect(player.x,player.y,player.size,player.size)
+
+ctx.fillStyle="yellow"
+ctx.beginPath()
+ctx.arc(star.x,star.y,star.size,0,Math.PI*2)
+ctx.fill()
+
+if(Math.abs(player.x-star.x)<18 && Math.abs(player.y-star.y)<18){
+
+star.x=Math.random()*240
+star.y=Math.random()*240
+
+score+=5
+scoreEl=document.getElementById("score")
+if(scoreEl) scoreEl.innerText=score
+
+}
+
+requestAnimationFrame(draw)
+
+}
+
+function move(d){
+
+let s=12
+
+if(d==="left")player.x-=s
+if(d==="right")player.x+=s
+if(d==="up")player.y-=s
+if(d==="down")player.y+=s
+
+}
+
+draw()
+
+/* quiz */
+
+const preguntas=[
+{q:"Insultar constantemente es:",o:["Bullying verbal","Juego","Nada"],c:0},
+{q:"Humillar en redes es:",o:["Broma","Ciberbullying","Normal"],c:1},
+{q:"Ayudar a alguien demuestra:",o:["Empatía","Debilidad","Problema"],c:0}
+]
+
+let qi=0
+
+function cargarPregunta(){
+
+let p=preguntas[qi]
+
+quizPregunta.innerText=p.q
+quizOpciones.innerHTML=""
+
+p.o.forEach((op,i)=>{
+
+let b=document.createElement("button")
+b.className="quizBtn"
+b.innerText=op
+b.onclick=()=>responder(i)
+
+quizOpciones.appendChild(b)
+
+})
+
+}
+
+function responder(i){
+
+let p=preguntas[qi]
+
+quizResultado.innerHTML=i===p.c?
+"<div class='mensaje'>Correcto</div>":
+"<div class='mensaje'>Sigue aprendiendo</div>"
+
+qi=(qi+1)%preguntas.length
+
+setTimeout(cargarPregunta,2000)
+
+}
+
+/* IA */
+
+function chat(){
+
+let t=document.getElementById("mensajeChat").value.toLowerCase()
+let resp=""
+
+if(t.includes("bullying")) resp="El bullying es maltrato repetido."
+else if(t.includes("triste")) resp="Sentirse triste es normal. Hablar ayuda."
+else if(t.includes("miedo")) resp="Recuerda que no estás solo."
+else resp="Gracias por confiar en NAVI."
+
+chatBox.innerHTML+=`<div class="mensaje"><b>Tú:</b> ${t}</div>`
+chatBox.innerHTML+=`<div class="mensaje"><b>NAVI IA:</b> ${resp}</div>`
+
+document.getElementById("mensajeChat").value=""
+
+}
+
+</script>
+
+</body>
+</html>
+
+  
